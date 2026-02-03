@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SVG Drawing Tool</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f2f2f2;
+  text-align: center;
+}
+
+h2 {
+  margin-top: 20px;
+}
+
+.tools {
+  margin: 15px;
+}
+
+button, input {
+  padding: 8px;
+  margin: 5px;
+}
+
+svg {
+  background: white;
+  border: 2px solid black;
+  cursor: crosshair;
+}
+</style>
+</head>
+
+<body>
+
+<h2>SVG Drawing Tool</h2>
+
+<div class="tools">
+  Stroke Color:
+  <input type="color" id="colorPicker">
+  
+  Stroke Width:
+  <input type="range" id="strokeWidth" min="1" max="10" value="2">
+  
+  <button onclick="clearCanvas()">Clear</button>
+</div>
+
+<svg id="drawingArea" width="700" height="400"></svg>
+
+<script>
+let svg = document.getElementById("drawingArea");
+let drawing = false;
+let currentPath;
+let colorPicker = document.getElementById("colorPicker");
+let strokeWidth = document.getElementById("strokeWidth");
+
+svg.addEventListener("mousedown", startDrawing);
+svg.addEventListener("mousemove", draw);
+svg.addEventListener("mouseup", stopDrawing);
+svg.addEventListener("mouseleave", stopDrawing);
+
+function startDrawing(e) {
+  drawing = true;
+
+  currentPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+
+  currentPath.setAttribute("fill", "none");
+  currentPath.setAttribute("stroke", colorPicker.value);
+  currentPath.setAttribute("stroke-width", strokeWidth.value);
+
+  let x = e.offsetX;
+  let y = e.offsetY;
+
+  currentPath.setAttribute("d", `M ${x} ${y}`);
+  svg.appendChild(currentPath);
+}
+
+function draw(e) {
+  if (!drawing) return;
+
+  let x = e.offsetX;
+  let y = e.offsetY;
+
+  let d = currentPath.getAttribute("d");
+  currentPath.setAttribute("d", d + ` L ${x} ${y}`);
+}
+
+function stopDrawing() {
+  drawing = false;
+}
+
+function clearCanvas() {
+  svg.innerHTML = "";
+}
+</script>
+
+</body>
+</html>
